@@ -1,10 +1,11 @@
 // game constant and variables
-let direction = {x:0, y:0};
-let fooSound = new Audio('assets/freesound_community-snake-hissing-6092.mp3');
+let inputDir = {x:0, y:0};
+let foodSound = new Audio('assets/freesound_community-hissing-sound-41717.mp3');
 let gameOverSound = new Audio('/assets/alphix-game-over-417465.mp3')
-let moveSound = new Audio('assets/freesound_community-hissing-sound-41717.mp3');
-let musicSound = new Audio('assets/tanweraman-snake-rattle-sound-hq-240150.mp3');
-let speed = 2;
+let musicSound = new Audio('assets/freesound_community-snake-hissing-6092.mp3');
+let moveSound = new Audio('assets/assets/freesound_community-ambiance-without-people-58819.mp3');
+let speed = 4;
+let score = 0;
 let lastPaintTime = 0;
 let snakeArr = [
     {x:13, y:15}
@@ -22,9 +23,47 @@ gameEngine();
     // console.log(ctime)
 }
 
+function isCollide(snake){
+    for(let i=1; i< snakeArr.length; i++){
+        if(snake[i].x ===snake[0].x && snake[i].y ===snake[0].y){
+          return true;
+        }
+    }
+    if(snake[0].x >= 18 || snake[0].x<=0 && snake[i].y >= 0 || snake[0].y >= 18 || snake.y <= 0){
+        return true;
+    }
+}
+
 function  gameEngine(){
     // part-1:updating the snake array and food
+  if(isCollide(snakeArr)){
+    gameOverSound.play();
+    musicSound.pause();
+    inputDir = {x:0, y:0};
+    alert('game over.press any key to play again!');
+    snakeArr = [{x:13, y:15}];
+    musicSound.play();
+    score = 0;
+  }
 
+// if you have eaten the food,increment the score and regenerate the food
+if(snakeArr[0].y === food.y && snakeArr[0].x === food.x){
+    foodSound.play();
+    score+=1;
+    scoreBox.innerHTML="score" + score;
+  snakeArr.unshift({x: snakeArr[0].x + inputDir.x,y: snakeArr[0].y + inputDir.y});
+  let a = 2;
+  let b = 16;
+  food = {x:Math.round(a+(b-a)* Math.random()),y:Math.round(a+(b-a)* Math.random())}
+}
+
+// moving the snake
+for(let i=snakeArr.length - 2; i>=0; i--){
+    snakeArr[i+1] = {...snakeArr[i]};
+}
+
+snakeArr[0].x += inputDir.x;
+snakeArr[0].y += inputDir.y;
     // part-2:display the snake and food
     // display the snake
    board.innerHTML = "";
@@ -49,6 +88,7 @@ let foodElement =document.createElement('div');
 }
 
 // main logic starts here
+let hiScore =localStorage.getItem('hiScore');
 window.requestAnimationFrame(main);
 window.addEventListener('keydown', e=>{
     inputDir = {x:0 , y:1}
@@ -56,18 +96,26 @@ window.addEventListener('keydown', e=>{
     switch(e.key){
       case 'ArrowUp':
          console.log('ArrowUp')
+         inputDir.x = 0;
+         inputDir.y= -1;
          break;
 
       case 'ArrowDown':
          console.log('ArrowDown')
+         inputDir.x = 0;
+         inputDir.y= 1;
          break;
 
       case 'ArrowLeft':
          console.log('ArrowLeft')
+         inputDir.x = -1;
+         inputDir.y= 0;
          break;
 
       case 'ArrowRight':
          console.log('ArrowRight')
+         inputDir.x = 1;
+         inputDir.y= 0;
          break;
 
         default:
